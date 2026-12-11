@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);let code='',busy=false,connected=false,s
 const api='http://127.0.0.1:8001';
 async function request(path,method='GET',body=null,timeout=30000){const c=new AbortController(),timer=setTimeout(()=>c.abort(),timeout);try{const headers={'X-QA-Probe-Token':code};if(body)headers['Content-Type']='application/json';const r=await fetch(api+path,{method,headers,body:body?JSON.stringify(body):undefined,targetAddressSpace:'loopback',cache:'no-store',credentials:'omit',redirect:'error',signal:c.signal});if(!r.ok){let msg='HTTP '+r.status;try{const d=await r.json();if(typeof d.detail==='string')msg+=' — '+d.detail;}catch{}const e=Error(msg);e.status=r.status;throw e;}return (path==='/api/capture'||path==='/api/videos/preview')?{blob:await r.blob(),filename:decodeURIComponent(r.headers.get('X-QA-Filename')||'')}:await r.json();}finally{clearTimeout(timer);}}
 function page(id){for(const e of document.querySelectorAll('.page'))e.hidden=e.id!==id;for(const b of document.querySelectorAll('[data-page]'))b.classList.toggle('active',b.dataset.page===id);}
-for(const b of document.querySelectorAll('[data-page],[data-jump]'))b.onclick=()=>page(b.dataset.page||b.dataset.jump);$('menu').onclick=()=>$('sidebar').classList.toggle('collapsed');
+for(const b of document.querySelectorAll('[data-page],[data-jump]'))b.onclick=()=>page(b.dataset.page||b.dataset.jump);
 function device(){return devices.find(d=>d.id===selected);}
 function clearPreview(){if(blobUrl)URL.revokeObjectURL(blobUrl);blobUrl='';$('preview').removeAttribute('src');$('preview').hidden=true;$('emptyPreview').hidden=false;}
 let videoWindow=null;
