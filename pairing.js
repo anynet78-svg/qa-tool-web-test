@@ -8,5 +8,6 @@ window.qaPairing=(()=>{
     const clear=()=>operation('readwrite',s=>s.delete('current'));
     async function enroll(request,code){const key=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign','verify']);const jwk=await crypto.subtle.exportKey('jwk',key.publicKey);const data=await request('/api/pair','POST',{code,jwk});const entry={id:data.key_id,key:key.privateKey};await put(entry);return entry;}
     async function login(request,entry){const c=await request('/api/auth/challenge','POST',{key_id:entry.id});const sig=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},entry.key,new TextEncoder().encode('QA Tool Web v1:'+c.nonce));const signature=Array.from(new Uint8Array(sig),b=>b.toString(16).padStart(2,'0')).join('');return (await request('/api/auth/verify','POST',{key_id:entry.id,nonce:c.nonce,signature})).token;}
-    return {get,clear,enroll,login};
+    async function enrollApproved(request,show){const key=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign','verify']);const jwk=await crypto.subtle.exportKey('jwk',key.publicKey);const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(jwk.x+':'+jwk.y));const fingerprint=Array.from(new Uint8Array(digest).slice(0,4),b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();show(fingerprint);const data=await request('/api/pair/approve','POST',{jwk},110000);const entry={id:data.key_id,key:key.privateKey};await put(entry);return entry;}
+    return {get,clear,enroll,login,enrollApproved};
 })();
