@@ -112,3 +112,9 @@ connectAuto();setInterval(()=>{if(!connected&&autoAllowed&&!busy)connectAuto();}
 async function changeAppLabel(name){return action('logStatus',async()=>{const target=selected,id=$('logApp').value;if(!id)return;const body={device_id:target,app_id:id};if(name!==null)body.name=name;const r=await request('/api/log/app-label','POST',body,65000);if(selected!==target)return;const a=logApps.find(x=>x.id===id);if(a)a.name=r.name;$('logAppSearch').value='';renderLogApps();$('logApp').value=id;updateChosenApp();logControls();$('logStatus').textContent=r.message;});}
 $('appRename').onclick=()=>{const a=logApps.find(x=>x.id===$('logApp').value);if(!a)return;const name=prompt('표시할 앱 이름 (빈 값은 기본 이름으로 복원)',a.name===a.id?'':a.name);if(name!==null)changeAppLabel(name);};
 $('appLookup').onclick=()=>changeAppLabel(null);
+
+// v0.5.4 presentation-only app actions menu
+$('appLabelActions').addEventListener('toggle',()=>{if($('appLabelActions').open&&$('appRename').disabled)$('appLabelActions').open=false;});
+for(const id of ['appRename','appLookup'])$(id).addEventListener('click',()=>{$('appLabelActions').open=false;});
+document.addEventListener('pointerdown',e=>{if(!$('appLabelActions').contains(e.target))$('appLabelActions').open=false;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('appLabelActions').open=false;});
