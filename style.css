@@ -82,3 +82,20 @@ button:disabled{opacity:.53}button:focus-visible,input:focus-visible,select:focu
 @media(max-width:760px){.topbar{padding-inline:12px}.brand{font-size:17px;gap:6px}.brand>span{width:32px;height:32px;font-size:13px}.notice-bar{padding-inline:12px;flex-wrap:wrap}.workspace{padding:12px}.work-grid{grid-template-columns:minmax(0,1fr)}.work-panel{grid-column:1;grid-row:2}.device-panel{grid-column:1;grid-row:1}section{padding:15px}.fixed-footer{padding-inline:12px}.mode-tabs button{white-space:normal}.menu-trigger{width:34px;height:36px}}
 @media(max-width:360px){.brand>span{display:none}.top-tools .pill{white-space:normal}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+
+/* v0.8.1: scoped settings layout and original desktop icon */
+.brand-logo{display:block;width:38px;height:38px;object-fit:contain;flex:none}
+.settings-pop .settings-menu{width:min(350px,calc(100vw - 24px));box-sizing:border-box;padding:16px;max-height:calc(100dvh - 84px);overflow:auto}
+.settings-menu .settings-group{display:grid;gap:8px;min-width:0}
+.settings-menu .settings-group+.settings-group{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.settings-menu h2{font-size:14px;font-weight:700;margin:0;line-height:1.4}
+.settings-menu p{margin:0;overflow-wrap:anywhere;line-height:1.5;font-size:12px}
+.settings-menu #savePath{font-size:12px;background:var(--soft);padding:8px 10px;border-radius:7px;overflow-wrap:anywhere}
+.settings-menu .settings-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.settings-menu .settings-actions>button,.settings-menu .settings-actions>a{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-width:0;min-height:40px;padding:8px 5px;margin:0;font-size:12px;line-height:1.35;text-align:center;border-radius:8px;white-space:normal;font-weight:600}
+.settings-menu .settings-actions>button:not(:disabled):hover{background:var(--soft);border-color:#AAB4CA}
+.settings-menu .settings-actions>.agent-download{background:var(--navy);border:1px solid var(--navy);color:white;text-decoration:none}
+.settings-menu .settings-actions>.agent-download:hover{background:var(--slate);border-color:var(--slate);color:white}
+.settings-menu .settings-version{border-top:1px solid var(--line);margin-top:14px;padding-top:10px;text-align:right;font-size:11px}
+@media(max-width:760px){.brand-logo{width:32px;height:32px}}
+@media(max-width:340px){.settings-menu .settings-actions{grid-template-columns:1fr}.brand-logo{width:26px;height:26px}}
