@@ -18,7 +18,7 @@ async function scan(){const data=await request('/api/devices','GET',null,120000)
 async function status(){const before=epoch,d=await request('/api/record/status');if(before!==epoch)return;state=d.state;recordId=d.device_id;$('recordState').textContent={idle:'대기',recording:'녹화 중',pending:'저장 대기',attention:'중지 확인 필요'}[state]||state;const t=d.elapsed||0;$('timer').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');if(d.message&&$('mediaStatus').textContent!==d.message&&!busy){$('mediaStatus').textContent=d.message;if(d.message.startsWith('녹화 저장 완료'))history(d.message);}controls();}
 async function action(where,fn){if(busy)return;busy=true;controls();try{await fn();}catch(e){$(where).textContent=e.message;failure(e);}finally{busy=false;controls();}}
 $('token').oninput=()=>{reset();$('connection').textContent='연결 대기 중';};
-$('connect').onclick=()=>action('connection',async()=>{reset();if(!isSecureContext||location.protocol!=='https:')throw Error('HTTPS 접속 필요');code=$('token').value.trim();if(!/^[a-f0-9]{32}$/.test(code))throw Error('32자리 세션 코드 입력');const d=await request('/api/health');if(d.version!=='0.4.1-test')throw Error('v0.4.1 Agent를 실행하세요.');connected=true;$('badge').textContent='Agent 연결됨';$('badge').classList.add('ok');$('connection').textContent='PASS — Local Agent 연결 성공';await status();if(state==='idle')await scan();else{$('devices').textContent='이전 녹화 세션 복구: 먼저 녹화 중지 또는 저장 후 새로고침하세요.';page('record');}});
+$('connect').onclick=()=>action('connection',async()=>{reset();if(!isSecureContext||location.protocol!=='https:')throw Error('HTTPS 접속 필요');code=$('token').value.trim();if(!/^[a-f0-9]{32}$/.test(code))throw Error('32자리 세션 코드 입력');const d=await request('/api/health');if(d.version!=='0.4.2-test')throw Error('v0.4.2 Agent를 실행하세요.');connected=true;$('badge').textContent='Agent 연결됨';$('badge').classList.add('ok');$('connection').textContent='PASS — Local Agent 연결 성공';await status();if(state==='idle')await scan();else{$('devices').textContent='이전 녹화 세션 복구: 먼저 녹화 중지 또는 저장 후 새로고침하세요.';page('record');}});
 $('refresh').onclick=()=>action('devices',scan);
 $('captureBtn').onclick=()=>action('captureStatus',async()=>{clearPreview();$('captureStatus').textContent='캡처 중...';const d=await request('/api/capture','POST',{device_id:selected},160000);if(d.blob.type!=='image/png'||!d.filename)throw Error('이미지 응답 확인 실패');blobUrl=URL.createObjectURL(d.blob);$('preview').src=blobUrl;$('preview').hidden=false;try{await $('preview').decode();}catch{clearPreview();throw Error('이미지 미리보기 실패');}$('emptyPreview').hidden=true;$('captureStatus').textContent='캡처 및 저장 완료: '+d.filename;history(d.filename);});
 $('start').onclick=()=>action('mediaStatus',async()=>{$('mediaStatus').textContent='녹화 준비 중...';await request('/api/record/start','POST',{device_id:selected},180000);await status();$('mediaStatus').textContent='녹화 중';});
@@ -27,7 +27,7 @@ $('release').onclick=()=>{if(confirm('저장 대기만 해제합니다. 단말�
 $('list').onclick=()=>{
     if(busy||!connected||device()?.platform!=='iOS'||state!=='idle')return;
     if(videoWindow&&!videoWindow.closed){videoWindow.focus();return;}
-    const w=window.open('ios_video.html?v=041','qa_ios_video','popup,width=1050,height=760');
+    const w=window.open('ios_video.html?v=042','qa_ios_video','popup,width=1050,height=760');
     if(!w){$('mediaStatus').textContent='팝업이 차단되었습니다. 이 사이트의 팝업을 허용해 주세요.';return;}
     videoWindow=w;
 };
@@ -39,7 +39,7 @@ window.qaVideoRequest=async function(caller,op,id){
         const body={device_id:target};if(id)body.video_id=id;
         const paths={list:'/api/videos',preview:'/api/videos/preview',save:'/api/videos/import'};
         if(!Object.hasOwn(paths,op))throw Error('잘못된 작업');
-        const result=await request(paths[op],'POST',body,330000);
+        const result=await request(paths[op],'POST',body,630000);
         if(before!==epoch||target!==selected)throw Error('단말 연결이 변경되었습니다.');
         if(op==='save'){$('mediaStatus').textContent='영상 저장 완료: '+result.filename;history(result.filename);}
         return result;
