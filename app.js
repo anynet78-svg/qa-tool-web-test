@@ -2,12 +2,15 @@
 const $=id=>document.getElementById(id);let code='',busy=false,connected=false,selected='',devices=[],video='',state='idle',recordId=null,blobUrl='',polling=false,epoch=0;
 const api='http://127.0.0.1:8001';
 async function request(path,method='GET',body=null,timeout=30000){const c=new AbortController(),timer=setTimeout(()=>c.abort(),timeout);try{const headers={'X-QA-Probe-Token':code};if(body)headers['Content-Type']='application/json';const r=await fetch(api+path,{method,headers,body:body?JSON.stringify(body):undefined,targetAddressSpace:'loopback',cache:'no-store',credentials:'omit',redirect:'error',signal:c.signal});if(!r.ok){let msg='HTTP '+r.status;try{const d=await r.json();if(typeof d.detail==='string')msg+=' — '+d.detail;}catch{}const e=Error(msg);e.status=r.status;throw e;}return (path==='/api/capture'||path==='/api/videos/preview')?{blob:await r.blob(),filename:decodeURIComponent(r.headers.get('X-QA-Filename')||'')}:await r.json();}finally{clearTimeout(timer);}}
-function page(id){for(const e of document.querySelectorAll('.page'))e.hidden=e.id!==id;for(const b of document.querySelectorAll('[data-page]'))b.classList.toggle('active',b.dataset.page===id);}
+function page(id){if(id!=='record')$('videoPlayer').pause();for(const e of document.querySelectorAll('.page'))e.hidden=e.id!==id;for(const b of document.querySelectorAll('[data-page]'))b.classList.toggle('active',b.dataset.page===id);}
 for(const b of document.querySelectorAll('[data-page],[data-jump]'))b.onclick=()=>page(b.dataset.page||b.dataset.jump);
 function device(){return devices.find(d=>d.id===selected);}
 function clearPreview(){if(blobUrl)URL.revokeObjectURL(blobUrl);blobUrl='';$('preview').removeAttribute('src');$('preview').hidden=true;$('emptyPreview').hidden=false;}
-let videoWindow=null;
-function clearVideos(){video='';$('videos').replaceChildren();if(videoWindow&&!videoWindow.closed)videoWindow.close();videoWindow=null;}
+let chosenVideo=null,videoUrl='',videoReady=false,videoFailed=false,videoSaved=false;
+const player=$('videoPlayer');
+function clearVideoPlayer(){player.pause();player.removeAttribute('src');player.load();player.hidden=true;$('videoEmpty').hidden=false;if(videoUrl)URL.revokeObjectURL(videoUrl);videoUrl='';videoReady=false;videoFailed=false;videoSaved=false;}
+function clearVideos(){video='';clearVideoPlayer();chosenVideo=null;$('videos').replaceChildren();$('videoDetails').textContent='';$('inlineVideos').hidden=true;}
+function videoControls(){const blocked=busy||!connected||device()?.platform!=='iOS'||state!=='idle';$('videoClose').disabled=busy;$('videoSave').disabled=blocked||!chosenVideo||(!videoReady&&!videoFailed)||videoSaved;for(const b of $('videos').querySelectorAll('button'))b.disabled=blocked;}
 let noticeTimer=null,noticeKind='idle';
 function notice(text,kind='idle'){
     clearTimeout(noticeTimer);noticeKind=kind;
@@ -18,7 +21,7 @@ function notice(text,kind='idle'){
 function history(text){notice('저장 완료: '+text,'success');}
 $('noticeOpen').onclick=()=>$('openFolder').click();
 
-function controls(){const d=device(),active=state!=='idle';$('token').disabled=busy||active;$('autoConnect').disabled=busy||connected;$('pickFolder').disabled=busy||!connected||active;$('openFolder').disabled=busy||!connected;$('noticeOpen').disabled=busy||!connected;$('revoke').disabled=busy||!connected||active;$('connect').disabled=busy||active;$('refresh').disabled=busy||!connected||active;$('captureBtn').disabled=busy||!connected||!d||(active&&recordId!==selected);$('start').disabled=busy||!connected||!d||d.platform!=='Android'||active;$('stop').disabled=busy||!connected||!active;$('release').disabled=busy||!connected||state!=='pending';$('list').disabled=busy||!connected||!d||d.platform!=='iOS'||active;$('import').disabled=$('list').disabled||!video;for(const b of $('cards').querySelectorAll('button'))b.disabled=busy||!connected;for(const r of $('videos').querySelectorAll('input'))r.disabled=busy||active;$('androidPanel').hidden=!(active||d?.platform==='Android');$('iosPanel').hidden=!(d?.platform==='iOS'&&!active);$('mediaHint').textContent=active?'진행 중인 녹화는 중지 후 저장할 수 있습니다.':d?.platform==='iOS'?'사진첩의 MOV/MP4 영상을 PC로 가져옵니다.':d?'Android 화면을 녹화합니다.':'단말을 선택해 주세요.';}
+function controls(){const d=device(),active=state!=='idle';$('token').disabled=busy||active;$('autoConnect').disabled=busy||connected;$('pickFolder').disabled=busy||!connected||active;$('openFolder').disabled=busy||!connected;$('noticeOpen').disabled=busy||!connected;$('revoke').disabled=busy||!connected||active;$('connect').disabled=busy||active;$('refresh').disabled=busy||!connected||active;$('captureBtn').disabled=busy||!connected||!d||(active&&recordId!==selected);$('start').disabled=busy||!connected||!d||d.platform!=='Android'||active;$('stop').disabled=busy||!connected||!active;$('release').disabled=busy||!connected||state!=='pending';$('list').disabled=busy||!connected||!d||d.platform!=='iOS'||active;$('import').disabled=$('list').disabled||!video;for(const b of $('cards').querySelectorAll('button'))b.disabled=busy||!connected;for(const r of $('videos').querySelectorAll('input'))r.disabled=busy||active;$('androidPanel').hidden=!(active||d?.platform==='Android');$('iosPanel').hidden=!(d?.platform==='iOS'&&!active);videoControls();$('mediaHint').textContent=active?'진행 중인 녹화는 중지 후 저장할 수 있습니다.':d?.platform==='iOS'?'사진첩의 MOV/MP4 영상을 PC로 가져옵니다.':d?'Android 화면을 녹화합니다.':'단말을 선택해 주세요.';}
 function reset(){epoch++;connected=false;code='';selected='';devices=[];state='idle';recordId=null;clearVideos();clearPreview();$('cards').replaceChildren();$('devices').textContent='연결 대기 중';$('badge').textContent='Agent 연결 대기';$('badge').classList.remove('ok');$('savePath').textContent='Agent 연결 후 확인';$('auth').hidden=false;controls();}
 function failure(e){if(!e.status||e.status===403){reset();$('connection').textContent='연결 실패 — '+e.message+' (녹화 상태는 재연결 후 확인)';notice($('connection').textContent,'error');}else $('mediaStatus').textContent=e.message;}
 function renderCards(){const box=$('cards');box.replaceChildren();for(const d of devices){const b=document.createElement('button');b.className='device'+(d.id===selected?' selected':'');b.setAttribute('aria-pressed',String(d.id===selected));const p=document.createElement('span');p.className='platform';const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 32 32');const path=document.createElementNS(ns,'path');path.setAttribute('fill','currentColor');path.setAttribute('d',d.platform==='Android'?'M3 25a13 13 0 0 1 26 0Z M8 12l-4-6 2-1 4 6 M24 12l4-6-2-1-4 6':'M17 7c0-4 4-7 8-7 0 4-3 7-8 7M29 19c-5-2-5-8-1-10-4-4-9-2-12 0-5-3-10-2-12 3-4 8 3 19 8 19 2 0 3-2 6-2s4 2 6 2c3 0 6-5 7-9z');svg.append(path);if(d.platform==='Android')for(const x of [11,21]){const eye=document.createElementNS(ns,'circle');eye.setAttribute('cx',x);eye.setAttribute('cy',19);eye.setAttribute('r',1.2);eye.setAttribute('fill','white');svg.append(eye);}p.append(svg,document.createTextNode(d.platform));const name=document.createElement('strong');name.textContent=d.name;const ver=document.createElement('small');ver.textContent=d.platform+' '+d.version+' · 연결됨';b.append(p,name,ver);b.onclick=()=>choose(d.id);box.append(b);}controls();}
@@ -40,27 +43,14 @@ $('captureBtn').onclick=()=>action('captureStatus',async()=>{clearPreview();$('c
 $('start').onclick=()=>action('mediaStatus',async()=>{$('mediaStatus').textContent='녹화 준비 중...';notice('녹화를 준비하고 있습니다.','progress');await request('/api/record/start','POST',{device_id:selected},180000);await status();$('mediaStatus').textContent='녹화 중';notice('화면 녹화 중입니다.','progress');});
 $('stop').onclick=()=>action('mediaStatus',async()=>{$('mediaStatus').textContent='녹화 종료 및 저장 중...';notice('녹화 영상을 저장하고 있습니다.','progress');const d=await request('/api/record/stop','POST',{},240000);$('mediaStatus').textContent='녹화 저장 완료: '+d.filename;history(d.filename);await status();});
 $('release').onclick=()=>{if(confirm('저장 대기만 해제합니다. 단말의 원본 영상은 남습니다. 진행할까요?'))action('mediaStatus',async()=>{await request('/api/record/release','POST',{});await status();$('mediaStatus').textContent='저장 대기 해제: 단말 원본 보존';notice('저장 대기 해제: 단말 원본 보존','idle');});};
-$('list').onclick=()=>{
-    if(busy||!connected||device()?.platform!=='iOS'||state!=='idle')return;
-    if(videoWindow&&!videoWindow.closed){videoWindow.focus();return;}
-    const w=window.open('ios_video.html?v=043','qa_ios_video','popup,width=1050,height=760');
-    if(!w){$('mediaStatus').textContent='팝업이 차단되었습니다. 이 사이트의 팝업을 허용해 주세요.';notice($('mediaStatus').textContent,'error');return;}
-    videoWindow=w;
-};
-// Same-origin popup uses the existing in-memory session; no token in URL/storage.
-window.qaVideoRequest=async function(caller,op,id){
-    if(caller!==videoWindow||caller.closed||!connected||device()?.platform!=='iOS'||state!=='idle'||busy)throw Error('연결 상태 또는 진행 중인 작업을 확인하세요.');
-    const target=selected, before=epoch;busy=true;controls();
-    try{
-        const body={device_id:target};if(id)body.video_id=id;
-        const paths={list:'/api/videos',preview:'/api/videos/preview',save:'/api/videos/import'};
-        if(!Object.hasOwn(paths,op))throw Error('잘못된 작업');
-        const result=await request(paths[op],'POST',body,630000);
-        if(before!==epoch||target!==selected)throw Error('단말 연결이 변경되었습니다.');
-        if(op==='save'){$('mediaStatus').textContent='영상 저장 완료: '+result.filename;history(result.filename);}
-        return result;
-    }catch(e){if(e.status===403)failure(e);notice(e.message,'error');throw e;}finally{busy=false;controls();}
-};
+async function videoWork(fn){if(busy||!connected||device()?.platform!=='iOS'||state!=='idle')return;const target=selected,before=epoch;busy=true;controls();const call=async(op,id)=>{const body={device_id:target};if(id)body.video_id=id;const paths={list:'/api/videos',preview:'/api/videos/preview',save:'/api/videos/import'};const result=await request(paths[op],'POST',body,630000);if(before!==epoch||target!==selected)throw Error('단말 연결이 변경되었습니다.');return result;};try{await fn(call);}catch(e){if(e.status===403)failure(e);$('videoNotice').textContent=e.message;notice(e.message,'error');}finally{busy=false;controls();}}
+$('list').onclick=()=>videoWork(async call=>{clearVideos();$('inlineVideos').hidden=false;$('videoNotice').textContent='영상 목록 확인 중...';const r=await call('list');for(const v of r.videos){const b=document.createElement('button');b.className='video secondary';b.textContent=v.name+' · '+(v.size/1048576).toFixed(1)+' MB · '+v.date;b.setAttribute('aria-pressed','false');b.onclick=()=>videoWork(async call=>{clearVideoPlayer();chosenVideo=v;for(const other of $('videos').querySelectorAll('button'))other.setAttribute('aria-pressed',String(other===b));$('videoDetails').textContent=v.name;$('videoNotice').textContent='원본 전송 및 호환 영상 변환 중...';if(v.size>250*1024*1024){videoFailed=true;$('videoNotice').textContent='250MB 초과: 미리보기 제한. 원본 저장은 확인 후 가능합니다.';return;}try{const r=await call('preview',v.id);videoUrl=URL.createObjectURL(r.blob);player.src=videoUrl;player.hidden=false;$('videoEmpty').hidden=true;$('videoNotice').textContent='영상 재생 준비 중...';}catch(e){if(e.status===403)throw e;videoFailed=true;$('videoNotice').textContent=e.message+' · 원본 저장은 별도 확인 후 가능합니다.';}});$('videos').append(b);}$('videoNotice').textContent=r.videos.length+'개 영상 검색 완료';});
+player.onloadedmetadata=()=>{if(!videoUrl||!chosenVideo)return;$('videoDetails').textContent=chosenVideo.name+' · '+Math.round(player.duration)+'초';};
+player.oncanplay=()=>{if(!videoUrl)return;videoReady=true;videoFailed=false;if(!videoSaved)$('videoNotice').textContent='미리보기 준비 완료. 확인 후 저장해 주세요.';videoControls();};
+player.onerror=()=>{if(!videoUrl)return;videoReady=false;videoFailed=true;$('videoNotice').textContent='미리보기 재생 실패 (MediaError '+(player.error?.code??'?')+'). 원본 저장은 확인 후 가능합니다.';videoControls();};
+$('videoSave').onclick=()=>{if(!chosenVideo||videoSaved)return;if(videoFailed&&!confirm('미리보기를 확인하지 못했습니다. 원본 영상을 저장할까요?'))return;videoWork(async call=>{$('videoNotice').textContent='원본 저장 중...';notice('녹화 영상을 저장하고 있습니다.','progress');const r=await call('save',chosenVideo.id);videoSaved=true;$('videoNotice').textContent='저장 완료: '+r.filename;$('mediaStatus').textContent='영상 저장 완료: '+r.filename;history(r.filename);});};
+$('videoClose').onclick=()=>{if(!busy){clearVideos();controls();}};
+window.addEventListener('pagehide',()=>{if(videoUrl)URL.revokeObjectURL(videoUrl);});
 setInterval(async()=>{if(!connected||polling)return;polling=true;const before=epoch;try{await status();}catch(e){if(before===epoch&&!busy)failure(e);}finally{polling=false;}},3000);
 controls();
 
