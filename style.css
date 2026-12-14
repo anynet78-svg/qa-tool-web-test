@@ -166,3 +166,13 @@ button:disabled{opacity:.53}button:focus-visible,input:focus-visible,select:focu
 #capture #editorTextRow{max-width:420px;margin:8px auto 0;}
 #capture #editorStatus{text-align:center;}
 #capture .editor-tools button:focus-visible,#capture .editor-settings summary:focus-visible{outline:2px solid var(--navy);outline-offset:1px;}
+
+/* v0.8.8 Rev3: breathing room and a lighter icon rail. */
+#capture .editor-workspace{gap:24px;}
+#capture .editor-workspace .preview{max-width:calc(100% - 70px);}
+#capture .editor-workspace .preview:has(#emptyPreview:not([hidden])){max-width:100%;}
+#capture .editor-tools{flex-basis:46px;width:46px;padding:6px;gap:3px;border-color:var(--line);border-radius:10px;background:#f7f8fa;}
+#capture .editor-tools button,#capture .editor-settings summary{border:1px solid transparent;background:transparent;}
+#capture .editor-tools button:not(:disabled):hover,#capture .editor-settings summary:hover{background:#e9edf4;}
+#capture .editor-tools button[aria-pressed=true],#capture .editor-settings[open] summary{background:var(--soft);border-color:var(--navy);color:var(--navy);}
+@media(max-width:520px){#capture .editor-workspace{gap:16px;}#capture .editor-workspace .preview{max-width:calc(100% - 62px);}#capture .editor-workspace .preview:has(#emptyPreview:not([hidden])){max-width:100%;}}
