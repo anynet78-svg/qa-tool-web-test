@@ -216,3 +216,17 @@ button:disabled{opacity:.53}button:focus-visible,input:focus-visible,select:focu
 #capture .text-format input[type=color]{width:25px;height:26px;padding:2px;border:0;background:white}
 #capture #editorText{position:absolute;display:block;min-width:0;min-height:0;resize:none;overflow:hidden;white-space:pre;padding:0;border:1px dashed #64748b;border-radius:0;background:#ffffffdd;font-family:system-ui,sans-serif;line-height:1.25;pointer-events:auto;box-sizing:content-box}
 #capture .capture-save-row{gap:8px;flex-wrap:wrap}
+
+/* v0.8.9 Rev2: separate the image from the non-editable work surface. */
+#capture .editor-workspace .preview:has(#captureStage:not([hidden])) {
+  background: #f1f3f6; border: 1px solid var(--line); border-radius: 8px;
+  padding: 12px; box-sizing: border-box; cursor: default;
+}
+#captureStage { outline: 1px solid #a8b3c3; }
+#capture .editor-workspace, #capture #editorStatus {
+  -webkit-user-select: none; user-select: none;
+}
+#capture #preview, #captureCanvas { -webkit-user-drag: none; }
+#capture #editorText { -webkit-user-select: text; user-select: text; }
+#capture .text-format { cursor: default; }
+@media(max-width:520px){#capture .editor-workspace .preview:has(#captureStage:not([hidden])){padding:6px;}}

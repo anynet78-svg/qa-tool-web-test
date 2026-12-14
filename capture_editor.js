@@ -4,6 +4,14 @@ window.captureEditor = (() => {
   const $ = id => document.getElementById(id), canvas = $('captureCanvas'), ctx = canvas.getContext('2d');
   const panel = $('captureEditor'), stage = $('captureStage');
   const tools = [...panel.querySelectorAll('[data-draw]')];
+  // Suppress native selection/image dragging on the preview surface only.
+  // Text input and formatting controls must remain interactive.
+  const surface=stage.closest('.editor-workspace');
+  const isControl=e=>e.target instanceof Element&&!!e.target.closest('textarea,input,select,button,summary,[contenteditable=true]');
+  surface.addEventListener('dragstart',e=>{if(!isControl(e))e.preventDefault();});
+  surface.addEventListener('selectstart',e=>{if(!isControl(e))e.preventDefault();});
+  surface.addEventListener('mousedown',e=>{if(e.button===0&&!stage.contains(e.target)&&!e.target.closest('.editor-tools')&&!isControl(e))e.preventDefault();});
+
   let ready=false, blocked=false, original=false, tool='pen', ops=[], redo=[], draft=null, pointer=null;
   const limit=100, pointLimit=12000;
   const textRow=$('editorTextRow'), textInput=$('editorText'), format=textRow.querySelector('.text-format');
