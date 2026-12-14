@@ -111,3 +111,10 @@ button:disabled{opacity:.53}button:focus-visible,input:focus-visible,select:focu
 
 /* v0.8.6 revised: iOS connection guidance */
 .device-panel .ios-help-link{display:block;margin:6px 0 0;padding:3px 0;border:0;background:transparent;color:#263a56;font-size:12px;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-align:left;min-height:28px}.ios-help-dialog{width:min(560px,calc(100vw - 32px));}.ios-help-dialog ol{padding-left:22px;margin:12px 0;}.ios-help-dialog li{margin:0 0 14px;line-height:1.5;}.ios-help-dialog li p{margin:4px 0;white-space:normal;}.ios-help-dialog a{color:#263a56;text-decoration:underline;text-underline-offset:3px;}.ios-help-dialog .muted{font-size:12px;}
+
+/* v0.8.6 Rev3: device selection, compact tabs, sticky status */
+.device-panel .crash-card:has(.device.selected){box-shadow:none}
+.mode-tabs{padding:3px;margin-bottom:10px}
+.mode-tabs button{min-height:32px;padding:5px 6px;line-height:1.4}
+.notice-bar{position:sticky;top:60px;z-index:9}
+@media(max-width:760px){.notice-bar{top:56px}}
