@@ -13,7 +13,7 @@ function device(){return devices.find(d=>d.id===selected);}
 function unsavedCapture(){return !!captureBlob&&!captureSaved;}
 function unsavedEvidence(){return unsavedCapture()||captureEditor.dirty();}
 function clearPreview(force=false){if(!force&&unsavedEvidence())return;captureEditor.clear();captureBlob=null;captureSaved=false;if(blobUrl)URL.revokeObjectURL(blobUrl);blobUrl='';$('preview').removeAttribute('src');$('preview').hidden=true;$('emptyPreview').hidden=false;}
-function captureControls(){const auto=$('captureAutoSave').checked;$('captureAutoLabel').textContent=auto?'ON':'OFF';$('captureAutoSave').disabled=busy||!connected;$('captureSave').disabled=busy||!connected||!captureManualSupported||!unsavedCapture();$('captureSupport').hidden=!connected||captureManualSupported;$('captureSupport').textContent=captureManualSupported?'':auto?'현재 Agent는 자동 저장 ON만 지원합니다. OFF 및 수동 저장은 새 Agent에서 사용할 수 있습니다.':'현재 Agent는 자동 저장 OFF를 지원하지 않습니다. 캡처하려면 ON으로 변경하거나 새 Agent를 실행하세요.';if(!auto&&!captureManualSupported)$('captureBtn').disabled=true;captureEditor.setBlocked(busy);}
+function captureControls(){const auto=$('captureAutoSave').checked;$('captureAutoLabel').textContent=auto?'ON':'OFF';$('captureAutoSave').disabled=busy||!connected;$('captureSave').disabled=busy||!connected||!captureManualSupported||!unsavedCapture();$('captureSupport').hidden=!connected||captureManualSupported;$('captureSupport').textContent=captureManualSupported?'':auto?'현재 Agent는 자동 저장 ON만 지원합니다. OFF 및 수동 저장은 새 Agent에서 사용할 수 있습니다.':'현재 Agent는 자동 저장 OFF를 지원하지 않습니다. 캡처하려면 ON으로 변경하거나 새 Agent를 실행하세요.';if(!auto&&!captureManualSupported)$('captureBtn').disabled=true;captureEditor.setBlocked(busy);captureEditor.setExportState(connected&&captureManualSupported,busy);}
 $('captureAutoSave').onchange=()=>{try{localStorage.setItem(capturePreference,$('captureAutoSave').checked?'on':'off');}catch{}controls();};
 window.addEventListener('beforeunload',e=>{if(unsavedEvidence()){e.preventDefault();e.returnValue='';}});
 let chosenVideo=null,videoUrl='',videoReady=false,videoFailed=false,videoSaved=false;
@@ -82,6 +82,28 @@ $('captureSave').onclick=async()=>{
         if(!r.filename||captureBlob!==image)throw Error('저장 응답 확인 실패');
         captureSaved=true;$('captureStatus').textContent='저장 완료: '+r.filename;history(r.filename);
     });
+};
+$('captureSaveEdited').onclick=async()=>{
+    if(busy||!connected||!captureManualSupported||$('captureSaveEdited').disabled)return;
+    if(!captureEditor.finishText())return;
+    const original=captureBlob, before=epoch;
+    busy=true;controls();
+    try{
+        $('captureStatus').textContent='편집 이미지 저장 중...';
+        const edited=await captureEditor.makeBlob();
+        if(before!==epoch||captureBlob!==original||!connected)throw Error('캡처 상태가 변경되었습니다.');
+        const r=await request('/api/capture/save','POST',edited,60000);
+        if(!r.filename||captureBlob!==original||before!==epoch)throw Error('저장 응답 확인 실패');
+        captureEditor.markSaved();$('captureStatus').textContent='편집 이미지 저장 완료: '+r.filename;history(r.filename);
+    }catch(e){if(e.status===403)failure(e);$('captureStatus').textContent='편집 이미지 저장 실패: '+e.message;notice($('captureStatus').textContent,'error');}finally{busy=false;controls();}
+};
+$('captureCopyEdited').onclick=async()=>{
+    if(busy||$('captureCopyEdited').disabled)return;
+    if(!navigator.clipboard?.write||typeof ClipboardItem==='undefined'){notice('이미지 복사를 지원하지 않는 브라우저입니다. 편집 이미지 저장을 이용하세요.','error');return;}
+    if(!captureEditor.finishText())return;
+    busy=true;controls();
+    // Start the clipboard write during the user gesture; PNG encoding completes asynchronously.
+    try{const image=captureEditor.makeBlob();image.catch(()=>{});await navigator.clipboard.write([new ClipboardItem({'image/png':image})]);notice('편집 이미지 복사 완료 · 붙여넣기 하세요.');}catch(e){notice('이미지 복사 실패: 브라우저 권한을 확인하거나 편집 이미지를 저장하세요.','error');}finally{busy=false;controls();}
 };
 $('start').onclick=()=>action('mediaStatus',async()=>{$('mediaStatus').textContent='녹화 준비 중...';notice('녹화를 준비하고 있습니다.','progress');await request('/api/record/start','POST',{device_id:selected},180000);await status();$('mediaStatus').textContent='녹화 중';notice('화면 녹화 중입니다.','progress');});
 $('stop').onclick=()=>action('mediaStatus',async()=>{$('mediaStatus').textContent='녹화 종료 및 저장 중...';notice('녹화 영상을 저장하고 있습니다.','progress');const d=await request('/api/record/stop','POST',{},240000);$('mediaStatus').textContent='녹화 저장 완료: '+d.filename;history(d.filename);await status();});
