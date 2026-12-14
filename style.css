@@ -145,3 +145,24 @@ button:disabled{opacity:.53}button:focus-visible,input:focus-visible,select:focu
 #capture,.work-panel:has(#capture:not([hidden])) .mode-tabs{max-width:900px;}
 #captureStage{outline:1px solid var(--line);border-radius:0;overflow:hidden;}
 #captureStage[hidden]{border:0;}
+
+/* v0.8.8 Rev2: icon-only editor rail beside the preview. */
+#capture .capture-editor{border:0;padding:0;margin:8px 0;min-inline-size:0;max-width:100%;}
+#capture .editor-workspace{display:flex;align-items:flex-start;justify-content:center;gap:8px;max-width:100%;}
+#capture .editor-workspace .preview{flex:0 1 auto;min-width:0;max-width:calc(100% - 50px);padding:0;}
+#capture .editor-workspace .preview:has(#emptyPreview:not([hidden])){flex:1 1 auto;max-width:100%;padding:8px;}
+#capture .editor-workspace .preview:has(#emptyPreview:not([hidden])) + .editor-tools{display:none;}
+#capture .editor-tools{flex:0 0 42px;width:42px;box-sizing:border-box;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:center;gap:3px;padding:4px;border:1px solid var(--line);border-radius:8px;background:white;}
+#capture .editor-tools button,#capture .editor-settings summary{box-sizing:border-box;width:32px;height:30px;min-height:30px;padding:5px;display:flex;align-items:center;justify-content:center;border-radius:5px;}
+#capture .editor-tools svg{width:17px;height:17px;flex:none;}
+#capture .editor-settings{position:relative;}
+#capture .editor-settings summary{cursor:pointer;border:1px solid var(--line);list-style:none;}
+#capture .editor-settings summary::-webkit-details-marker{display:none;}
+#capture .editor-settings[open] summary{background:var(--soft);border-color:var(--navy);}
+#capture .editor-settings .editor-options{position:absolute;right:calc(100% + 9px);top:0;z-index:5;display:grid;gap:8px;width:178px;max-width:calc(100vw - 90px);box-sizing:border-box;padding:10px;margin:0;background:white;border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 14px #121c401a;}
+#capture .editor-settings:not([open]) .editor-options{display:none;}
+#capture .editor-options label{justify-content:space-between;}
+#capture .capture-editor:disabled .editor-settings{pointer-events:none;opacity:.55;}
+#capture #editorTextRow{max-width:420px;margin:8px auto 0;}
+#capture #editorStatus{text-align:center;}
+#capture .editor-tools button:focus-visible,#capture .editor-settings summary:focus-visible{outline:2px solid var(--navy);outline-offset:1px;}

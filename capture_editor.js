@@ -13,7 +13,12 @@ window.captureEditor = (() => {
     $('editorRedo').disabled=original||!redo.length||!!draft;
     $('editorReset').disabled=original||!ops.length||!!draft;
     $('editorOriginal').setAttribute('aria-pressed',String(original));
-    $('editorOriginal').textContent=original?'편집 보기':'원본 보기';
+    const originalLabel=original?'편집 보기':'원본 보기';
+    $('editorOriginal').title=originalLabel;
+    $('editorOriginal').setAttribute('aria-label',originalLabel);
+    const settings=panel.querySelector('.editor-settings');
+    if(panel.disabled) settings.open=false;
+    settings.querySelector('summary').tabIndex=panel.disabled?-1:0;
     $('editorTextRow').hidden=tool!=='text';
     canvas.hidden=!ready||original;
     canvas.dataset.tool=tool;
@@ -59,5 +64,9 @@ window.captureEditor = (() => {
   function clear(){stop();ready=false;original=false;ops=[];redo=[];canvas.width=canvas.height=1;stage.hidden=true;update();}
   function load(w,h){clear();canvas.width=w;canvas.height=h;ready=true;stage.hidden=false;update();}
   function setBlocked(v){if(v&&!blocked&&draft)stop();blocked=v;update();}
+  const settings=panel.querySelector('.editor-settings');
+  document.addEventListener('pointerdown',e=>{if(settings.open&&!settings.contains(e.target))settings.open=false;});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&settings.open){settings.open=false;settings.querySelector('summary').focus();}});
+  settings.querySelector('summary').addEventListener('click',e=>{if(panel.disabled)e.preventDefault();});
   clear();return {load,clear,setBlocked,dirty:()=>ops.length>0||!!draft};
 })();
