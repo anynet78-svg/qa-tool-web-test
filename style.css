@@ -118,3 +118,7 @@ button:disabled{opacity:.53}button:focus-visible,input:focus-visible,select:focu
 .mode-tabs button{min-height:32px;padding:5px 6px;line-height:1.4}
 .notice-bar{position:sticky;top:60px;z-index:9}
 @media(max-width:760px){.notice-bar{top:56px}}
+
+/* v0.8.7 capture controls only */
+.capture-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap}.capture-save-row{display:flex;justify-content:flex-end;margin-top:10px}#captureSupport{margin:5px 0}#captureAutoSave:disabled{cursor:not-allowed}
+@media(max-width:520px){#capture>.heading{flex-wrap:wrap;gap:8px}.capture-actions{justify-content:flex-end;flex:1}}
