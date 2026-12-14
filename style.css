@@ -176,3 +176,32 @@ button:disabled{opacity:.53}button:focus-visible,input:focus-visible,select:focu
 #capture .editor-tools button:not(:disabled):hover,#capture .editor-settings summary:hover{background:#e9edf4;}
 #capture .editor-tools button[aria-pressed=true],#capture .editor-settings[open] summary{background:var(--soft);border-color:var(--navy);color:var(--navy);}
 @media(max-width:520px){#capture .editor-workspace{gap:16px;}#capture .editor-workspace .preview{max-width:calc(100% - 62px);}#capture .editor-workspace .preview:has(#emptyPreview:not([hidden])){max-width:100%;}}
+
+/* v0.8.8 Rev4: consistent work width, larger preview and right-docked editor. */
+.work-panel .mode-tabs,.work-panel section.page{width:100%;max-width:900px;}
+#captureStage{--preview-height:640px;}
+#captureStage[data-size=small]{--preview-height:480px;}
+#captureStage[data-size=large]{--preview-height:800px;}
+#capture .editor-workspace{display:grid;grid-template-columns:minmax(0,1fr) 46px;align-items:start;gap:24px;width:100%;}
+#capture .editor-workspace .preview{width:100%;max-width:100%;min-width:0;justify-content:center;}
+#capture .editor-workspace .preview:has(#emptyPreview:not([hidden])){grid-column:1/-1;max-width:100%;}
+#capture .editor-tools{position:sticky;top:116px;justify-self:end;align-self:start;}
+/* Keep all tools reachable on short windows; the rail stays right-aligned. */
+@media(max-height:650px){#capture .editor-tools{position:static;}}
+@media(max-width:520px){
+ #capture .editor-workspace{gap:16px;}
+ #capture .editor-workspace .preview{max-width:100%;}
+ #captureStage{--preview-height:560px;}
+ #captureStage[data-size=small]{--preview-height:400px;}
+ #captureStage[data-size=large]{--preview-height:720px;}
+}
+/* Other pages follow content instead of the full viewport. */
+.work-panel #logView{height:320px;max-height:50dvh;min-height:140px;}
+.work-panel #logView:empty{height:116px;min-height:0;}
+#record .inline-player{min-height:0;padding:8px;}
+#record .inline-player:has(#videoPlayer[hidden]){min-height:96px;}
+#record .inline-player video{max-width:100%;max-height:420px;}
+#record #inlineVideos{margin-top:12px;padding-top:12px;}
+#crashDialog .crash-analysis-grid{margin-top:10px;gap:12px;}
+#crashDialog .crash-empty{min-height:96px;padding:12px;}
+@media(max-width:760px){.work-panel #logView{height:260px;max-height:45dvh;}.work-panel #logView:empty{height:100px;}}
