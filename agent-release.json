@@ -1,1 +1,6 @@
-{"schema":1,"version":"0.7.7","sha256":"6a6784d90f0d2368ba4f3d5947c78accfb6770214da8993b1514279220cdcd94","size":135445433}
+{
+  "schema": 1,
+  "version": "0.7.8",
+  "sha256": "b34979eff3d400cbedfaf18a1462e8ce32926c72f5e792b94922b7f283b65756",
+  "size": 135453969
+}
