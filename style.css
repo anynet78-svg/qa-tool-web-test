@@ -230,3 +230,16 @@ button:disabled{opacity:.53}button:focus-visible,input:focus-visible,select:focu
 #capture #editorText { -webkit-user-select: text; user-select: text; }
 #capture .text-format { cursor: default; }
 @media(max-width:520px){#capture .editor-workspace .preview:has(#captureStage:not([hidden])){padding:6px;}}
+
+/* Rev5: independent left overlay; no device card layout changes. */
+.top-left{display:flex;align-items:center;gap:10px;min-width:0}
+.top-left .settings-pop{position:relative;flex-shrink:0}
+.top-left .settings-pop summary{list-style:none;cursor:pointer;user-select:none}
+.top-left .settings-pop summary::-webkit-details-marker{display:none}
+.top-left .settings-pop summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.top-left .settings-pop:not([open])>.flyout{display:none}
+.top-left .settings-pop .flyout{left:0;right:auto;top:calc(100% + 6px)}
+.developer-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.developer-tabs [aria-pressed="true"]{border-color:var(--blue);background:var(--soft);font-weight:700}
+#developerReveal{width:100%;white-space:normal}
+@media(max-width:520px){.top-left{gap:5px}.top-left .brand-logo{width:28px;height:28px}}
